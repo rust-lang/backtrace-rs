@@ -27,7 +27,7 @@ optional = true
 features = ['read_core', 'elf', 'macho', 'pe', 'xcoff', 'unaligned', 'archive']
 
 [target.'cfg(any(windows, target_os = "cygwin"))'.dependencies]
-windows-link = "0.2"
+windows-link = "0.101"
 
 [features]
 default = ['backtrace']
