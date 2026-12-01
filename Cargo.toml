@@ -37,7 +37,7 @@ cpp_demangle = { default-features = false, version = "0.5.0", optional = true, f
 ] }
 
 [target.'cfg(any(windows, target_os = "cygwin"))'.dependencies]
-windows-link = "0.2"
+windows-link = "0.101"
 
 [target.'cfg(not(all(windows, target_env = "msvc", not(target_vendor = "uwp"))))'.dependencies]
 miniz_oxide = { version = "0.9", default-features = false }
@@ -53,6 +53,7 @@ features = ['read_core', 'elf', 'macho', 'pe', 'xcoff', 'unaligned', 'archive']
 [dev-dependencies]
 dylib-dep = { path = "crates/dylib-dep" }
 libloading = "0.9"
+windows-bindgen = "0.101"
 
 [features]
 # By default libstd support is enabled.
