@@ -22,7 +22,7 @@ impl Mmap {
             let mapping = CreateFileMappingA(
                 file.as_raw_handle(),
                 ptr::null_mut(),
-                PAGE_READONLY,
+                PAGE_READONLY as u32,
                 0,
                 0,
                 ptr::null(),
@@ -32,18 +32,18 @@ impl Mmap {
             }
             let ptr = MapViewOfFile(
                 mapping,
-                FILE_MAP_READ,
+                FILE_MAP_READ as u32,
                 (offset >> 32) as u32,
                 offset as u32,
                 len,
             );
             CloseHandle(mapping);
-            if ptr.Value.is_null() {
+            if ptr.is_null() {
                 return None;
             }
             Some(Mmap {
                 _file: file,
-                ptr: ptr.Value,
+                ptr,
                 len,
             })
         }
@@ -60,7 +60,7 @@ impl Deref for Mmap {
 impl Drop for Mmap {
     fn drop(&mut self) {
         unsafe {
-            let r = UnmapViewOfFile(MEMORY_MAPPED_VIEW_ADDRESS { Value: self.ptr });
+            let r = UnmapViewOfFile(self.ptr);
             debug_assert!(r != 0);
         }
     }

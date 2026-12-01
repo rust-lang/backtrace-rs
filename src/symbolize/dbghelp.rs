@@ -246,7 +246,7 @@ unsafe fn do_resolve(
     let mut name_buffer = [0_u8; 256];
     let mut name_len = unsafe {
         WideCharToMultiByte(
-            CP_UTF8,
+            CP_UTF8 as u32,
             0,
             name_ptr,
             name_len as i32,
