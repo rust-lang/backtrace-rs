@@ -18,7 +18,7 @@ pub(super) fn native_libraries() -> Vec<Library> {
 
 unsafe fn add_loaded_images(ret: &mut Vec<Library>) {
     unsafe {
-        let snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, 0);
+        let snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE as u32, 0);
         if snap == INVALID_HANDLE_VALUE {
             return;
         }

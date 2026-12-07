@@ -46,32 +46,29 @@ impl Frame {
     }
 }
 
-#[repr(C, align(16))] // required by `CONTEXT`, is a FIXME in windows metadata right now
-struct MyContext(CONTEXT);
-
 #[cfg(any(target_arch = "x86_64", target_arch = "arm64ec"))]
-impl MyContext {
+impl CONTEXT {
     #[inline(always)]
     fn ip(&self) -> u64 {
-        self.0.Rip
+        self.Rip
     }
 
     #[inline(always)]
     fn sp(&self) -> u64 {
-        self.0.Rsp
+        self.Rsp
     }
 }
 
 #[cfg(target_arch = "aarch64")]
-impl MyContext {
+impl CONTEXT {
     #[inline(always)]
     fn ip(&self) -> usize {
-        self.0.Pc as usize
+        self.Pc as usize
     }
 
     #[inline(always)]
     fn sp(&self) -> usize {
-        self.0.Sp as usize
+        self.Sp as usize
     }
 }
 
@@ -80,9 +77,8 @@ pub unsafe fn trace(cb: &mut dyn FnMut(&super::Frame) -> bool) {
     use core::ptr;
 
     // Capture the initial context to start walking from.
-    // FIXME: shouldn't this have a Default impl?
-    let mut context = unsafe { core::mem::zeroed::<MyContext>() };
-    unsafe { RtlCaptureContext(&mut context.0) };
+    let mut context = CONTEXT::default();
+    unsafe { RtlCaptureContext(&mut context) };
 
     loop {
         let ip = context.ip();
@@ -128,10 +124,10 @@ pub unsafe fn trace(cb: &mut dyn FnMut(&super::Frame) -> bool) {
         unsafe {
             RtlVirtualUnwind(
                 0,
-                base,
+                base as _,
                 ip,
                 fn_entry,
-                &mut context.0,
+                &mut context,
                 ptr::addr_of_mut!(handler_data).cast::<*mut c_void>(),
                 &mut establisher_frame,
                 ptr::null_mut(),

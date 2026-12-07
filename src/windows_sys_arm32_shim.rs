@@ -16,7 +16,7 @@ pub union CONTEXT_FloatRegs {
     pub S: [u32; 32],
 }
 
-#[repr(C)]
+#[repr(C, align(8))]
 #[derive(Clone, Copy)]
 pub struct CONTEXT {
     pub ContextFlags: u32,
@@ -50,4 +50,5 @@ pub struct CONTEXT {
     pub Padding2: [u32; 2],
 }
 
-pub const IMAGE_FILE_MACHINE_ARMNT: IMAGE_FILE_MACHINE = 0x01c4;
+pub type PCONTEXT = *mut CONTEXT;
+pub type FARPROC = Option<unsafe extern "system" fn() -> isize>;
