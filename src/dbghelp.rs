@@ -54,6 +54,7 @@ macro_rules! dbghelp {
 
         // Convenience typedef for each function type.
         $(pub type $name = unsafe extern "system" fn($($argty),*) -> $ret;)*
+        $(const _: $name = super::windows_sys::$name;)*
 
         impl Dbghelp {
             /// Attempts to open `dbghelp.dll`. Returns success if it works or
@@ -135,7 +136,7 @@ dbghelp! {
         fn EnumerateLoadedModulesW64(
             hprocess: HANDLE,
             enumloadedmodulescallback: PENUMLOADED_MODULES_CALLBACKW64,
-            usercontext: *const c_void
+            usercontext: *mut c_void
         ) -> BOOL;
         fn StackWalk64(
             MachineType: u32,
@@ -327,7 +328,7 @@ unsafe fn set_optional_options(dbghelp: *mut Dbghelp) -> Option<()> {
         // Ensure that the `SYMOPT_DEFERRED_LOADS` flag is set, because
         // according to MSVC's own docs about this: "This is the fastest, most
         // efficient way to use the symbol handler.", so let's do that!
-        (*dbghelp).SymSetOptions()?(orig | SYMOPT_DEFERRED_LOADS);
+        (*dbghelp).SymSetOptions()?(orig | SYMOPT_DEFERRED_LOADS as u32);
 
         // Actually initialize symbols with MSVC. Note that this can fail, but we
         // ignore it. There's not a ton of prior art for this per se, but LLVM
@@ -437,7 +438,7 @@ extern "system" fn enum_loaded_modules_callback(
     module_name: PCWSTR,
     _: u64,
     _: u32,
-    user_context: *const c_void,
+    user_context: *mut c_void,
 ) -> BOOL {
     // `module_name` is an absolute path like `C:\path\to\module.dll`
     // or `C:\path\to\module.exe`

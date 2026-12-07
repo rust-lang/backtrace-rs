@@ -92,9 +92,6 @@ impl Frame {
     }
 }
 
-#[repr(C, align(16))] // required by `CONTEXT`, is a FIXME in windows metadata right now
-struct MyContext(CONTEXT);
-
 #[inline(always)]
 pub unsafe fn trace(cb: &mut dyn FnMut(&super::Frame) -> bool) {
     // Allocate necessary structures for doing the stack walk
@@ -102,8 +99,8 @@ pub unsafe fn trace(cb: &mut dyn FnMut(&super::Frame) -> bool) {
     let thread = unsafe { GetCurrentThread() };
 
     // This is a classic C-style out-ptr struct. Zero it to start.
-    let mut context = unsafe { mem::zeroed::<MyContext>() };
-    unsafe { RtlCaptureContext(&mut context.0) };
+    let mut context = unsafe { mem::zeroed::<CONTEXT>() };
+    unsafe { RtlCaptureContext(&mut context) };
 
     // Ensure this process's symbols are initialized
     let dbghelp = match dbghelp::init() {
@@ -128,7 +125,7 @@ pub unsafe fn trace(cb: &mut dyn FnMut(&super::Frame) -> bool) {
                     base_address: 0 as _,
                 },
             };
-            let image = init_frame(&mut frame.inner, &context.0);
+            let image = init_frame(&mut frame.inner, &context);
             let frame_ptr = match &mut frame.inner.stack_frame {
                 StackFrame::New(ptr) => ptr as *mut STACKFRAME_EX,
                 _ => unreachable!(),
@@ -140,7 +137,7 @@ pub unsafe fn trace(cb: &mut dyn FnMut(&super::Frame) -> bool) {
                     process,
                     thread,
                     frame_ptr,
-                    &mut context.0 as *mut CONTEXT as *mut _,
+                    &mut context as *mut CONTEXT as *mut _,
                     None,
                     Some(function_table_access),
                     Some(get_module_base),
@@ -164,7 +161,7 @@ pub unsafe fn trace(cb: &mut dyn FnMut(&super::Frame) -> bool) {
                     base_address: 0 as _,
                 },
             };
-            let image = init_frame(&mut frame.inner, &context.0);
+            let image = init_frame(&mut frame.inner, &context);
             let frame_ptr = match &mut frame.inner.stack_frame {
                 StackFrame::Old(ptr) => ptr as *mut STACKFRAME64,
                 _ => unreachable!(),
@@ -176,7 +173,7 @@ pub unsafe fn trace(cb: &mut dyn FnMut(&super::Frame) -> bool) {
                     process,
                     thread,
                     frame_ptr,
-                    &mut context.0 as *mut CONTEXT as *mut _,
+                    &mut context as *mut CONTEXT as *mut _,
                     None,
                     Some(function_table_access),
                     Some(get_module_base),
@@ -203,7 +200,7 @@ fn init_frame(frame: &mut Frame, ctx: &CONTEXT) -> u16 {
     frame.addr_frame_mut().Offset = ctx.Ebp as u64;
     frame.addr_frame_mut().Mode = AddrModeFlat;
 
-    IMAGE_FILE_MACHINE_I386
+    IMAGE_FILE_MACHINE_I386 as u16
 }
 
 #[cfg(target_arch = "arm")]
@@ -212,9 +209,7 @@ fn init_frame(frame: &mut Frame, ctx: &CONTEXT) -> u16 {
     frame.addr_pc_mut().Mode = AddrModeFlat;
     frame.addr_stack_mut().Offset = ctx.Sp as u64;
     frame.addr_stack_mut().Mode = AddrModeFlat;
-    unsafe {
-        frame.addr_frame_mut().Offset = ctx.R11 as u64;
-    }
+    frame.addr_frame_mut().Offset = ctx.R11 as u64;
     frame.addr_frame_mut().Mode = AddrModeFlat;
-    IMAGE_FILE_MACHINE_ARMNT
+    IMAGE_FILE_MACHINE_ARMNT as u16
 }

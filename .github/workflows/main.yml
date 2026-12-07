@@ -50,6 +50,7 @@ jobs:
       - name: Install Rust (rustup)
         run: rustup update ${{ matrix.rust }} --no-self-update && rustup default ${{ matrix.rust }}
         shell: bash
+      - run: rustup component add rustfmt
       - run: echo RUSTFLAGS=-Dwarnings >> $GITHUB_ENV
         shell: bash
 
@@ -211,6 +212,7 @@ jobs:
           persist-credentials: false
       - name: Install Rust
         run: rustup update stable --no-self-update && rustup default stable
+      - run: rustup component add rustfmt
       - run: rustup target add ${{ matrix.target }}
       - run: cargo generate-lockfile
       - run: echo RUSTFLAGS=-Dwarnings >> $GITHUB_ENV
