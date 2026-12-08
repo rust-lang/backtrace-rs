@@ -6,3 +6,6 @@ publish = false
 
 [dependencies]
 backtrace = { path = "../.." }
+
+[profile.dev]
+debug = "full"
