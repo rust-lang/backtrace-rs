@@ -152,6 +152,12 @@ fn adjust_ip(a: *mut c_void) -> *mut c_void {
 /// the `std` feature of this crate isn't compiled in. See the `resolve`
 /// function for more documentation and examples.
 ///
+/// # Safety
+///
+/// The caller must ensure that access to shared backtrace and symbolization
+/// state is externally synchronized for the duration of this call, including
+/// all invocations of the callback.
+///
 /// # Panics
 ///
 /// See information on `resolve` for caveats on `cb` panicking.
@@ -167,6 +173,12 @@ where
 /// This function does not have synchronization guarantees but is available
 /// when the `std` feature of this crate isn't compiled in. See the
 /// `resolve_frame` function for more documentation and examples.
+///
+/// # Safety
+///
+/// The caller must ensure that access to shared backtrace and symbolization
+/// state is externally synchronized for the duration of this call, including
+/// all invocations of the callback.
 ///
 /// # Panics
 ///
